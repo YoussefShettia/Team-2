@@ -16,8 +16,10 @@ def db_session(mocker):
 def test_create_order(db_session):
     # Create a sample order
     order_data = {
-        "customer_name": "John Doe",
-        "description": "Test order"
+        "user_id": 1,
+        "status": "pending",
+        "delivery_address": "1 Main St",
+        "notes": "Test order"
     }
 
     order_object = model.Order(**order_data)
@@ -27,5 +29,5 @@ def test_create_order(db_session):
 
     # Assertions
     assert created_order is not None
-    assert created_order.customer_name == "John Doe"
-    assert created_order.description == "Test order"
+    assert created_order.user_id == 1
+    assert created_order.status == "pending"

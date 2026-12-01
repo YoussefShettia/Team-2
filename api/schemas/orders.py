@@ -1,8 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
-from schemas.order_item import OrderItemRead
-from schemas.payment import PaymentRead
+from .order_items import OrderItemRead
+from .payments import PaymentRead
 
 class OrderBase(BaseModel):
     user_id: int
@@ -24,3 +24,7 @@ class OrderRead(OrderBase):
     updated_at: datetime
     items: list[OrderItemRead] = []
     payment: PaymentRead | None = None
+
+
+class Order(OrderRead):
+    pass

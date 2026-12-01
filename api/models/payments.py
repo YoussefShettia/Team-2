@@ -12,4 +12,4 @@ class Payment(Base):
     payment_type = Column(String(20), nullable=False)   # credit, debit, cash
     transaction_status = Column(String(20), nullable=False, default="Pending")
 
-    order = relationship("Order")  # one-way, so orders.py needs no changes
+    order = relationship("Order", back_populates="payment")

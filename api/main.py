@@ -1,17 +1,19 @@
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routers import index as indexRoute
 from .models import model_loader
 from .dependencies.config import conf
-from database import Base, engine
-from model_loader import load_models
-
-load_models()
-Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    model_loader.index()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 origins = ["*"]
 
@@ -23,7 +25,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-model_loader.index()
 indexRoute.load_routes(app)
 
 

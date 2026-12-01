@@ -11,5 +11,5 @@ class OrderItem(Base):
     sandwich_id = Column(Integer, ForeignKey("sandwiches.id"))
     quantity = Column(Integer, index=True, nullable=False)
 
-    order = relationship("Order", back_populates="order_items")
+    order = relationship("Order", back_populates="items")
     sandwich = relationship("Sandwich", back_populates="order_items")

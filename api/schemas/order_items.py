@@ -1,5 +1,5 @@
 from typing import Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from .sandwiches import Sandwich
 
 
@@ -25,3 +25,12 @@ class OrderItem(OrderItemBase):
 
     class ConfigDict:
         from_attributes = True
+
+
+class OrderItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    order_id: int
+    sandwich_id: int
+    quantity: int
+    sandwich: Sandwich | None = None
