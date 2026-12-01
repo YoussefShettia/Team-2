@@ -13,4 +13,3 @@ class Sandwich(Base):
 
     recipes = relationship("Recipe", back_populates="sandwich")
     order_details = relationship("OrderDetail", back_populates="sandwich")
-    order_items = relationship("OrderItem", back_populates="sandwich")

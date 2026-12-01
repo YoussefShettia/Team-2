@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, DECIMAL
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, DECIMAL, func
+from sqlalchemy.orm import relationship
 from ..dependencies.database import Base
 
 
@@ -10,4 +11,9 @@ class MenuItem(Base):
     description = Column(String(255))
     price = Column(DECIMAL(6, 2), nullable=False)
     calories = Column(Integer)
-    food_category = Column(String(50), index=True)
+    category = Column(String(50), index=True)
+    is_available = Column(Boolean, nullable=False, default=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    order_items = relationship("OrderItem", back_populates="menu_item")
+    reviews = relationship("Review", back_populates="menu_item", cascade="all, delete-orphan")

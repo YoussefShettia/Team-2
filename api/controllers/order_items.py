@@ -7,8 +7,9 @@ from sqlalchemy.exc import SQLAlchemyError
 def create(db: Session, request):
     new_item = model.OrderItem(
         order_id=request.order_id,
-        sandwich_id=request.sandwich_id,
-        quantity=request.quantity
+        menu_item_id=request.menu_item_id,
+        quantity=request.quantity,
+        unit_price=request.unit_price
     )
 
     try:

@@ -17,8 +17,9 @@ def test_create_order_item(db_session):
     # Create a sample order item
     order_item_data = {
         "order_id": 1,
-        "sandwich_id": 1,
-        "quantity": 2
+        "menu_item_id": 1,
+        "quantity": 2,
+        "unit_price": "7.50"
     }
 
     order_item_object = model.OrderItem(**order_item_data)
@@ -29,5 +30,5 @@ def test_create_order_item(db_session):
     # Assertions
     assert created_item is not None
     assert created_item.order_id == 1
-    assert created_item.sandwich_id == 1
+    assert created_item.menu_item_id == 1
     assert created_item.quantity == 2

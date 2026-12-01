@@ -1,6 +1,5 @@
 from . import (
     users,
-    customers,
     orders,
     order_details,
     order_items,
@@ -9,6 +8,8 @@ from . import (
     resources,
     menu_items,
     payments,
+    reviews,
+    promo_codes,
 )
 
 from ..dependencies.database import Base, engine
