@@ -1,3 +1,4 @@
+import uuid
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
@@ -7,6 +8,8 @@ from sqlalchemy.exc import SQLAlchemyError
 def create(db: Session, request):
     new_item = model.Order(
         user_id=request.user_id,
+        tracking_number=uuid.uuid4().hex[:10].upper(),
+        order_type=request.order_type,
         status=request.status,
         delivery_address=request.delivery_address,
         notes=request.notes

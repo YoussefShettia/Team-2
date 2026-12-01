@@ -6,10 +6,10 @@ class Order(Base):
     __tablename__ = "orders"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tracking_number = Column(String(20), unique=True, index=True, nullable=False)
+    order_type = Column(String(20), nullable=False, default="takeout")  # takeout or delivery
     status = Column(String(50), nullable=False, default="pending", index=True)
     total_amount = Column(Numeric(10, 2), nullable=False, default=0.00)
-    tracking_number = Column(String(50), unique=True, index=True)   # nullable for pickup orders
-    fulfillment_type = Column(String(20), nullable=False, default="takeout", index=True)  # takeout, delivery
     delivery_address = Column(Text, nullable=True)
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -17,6 +17,7 @@ def test_create_order(db_session):
     # Create a sample order
     order_data = {
         "user_id": 1,
+        "order_type": "delivery",
         "status": "pending",
         "delivery_address": "1 Main St",
         "notes": "Test order"
@@ -30,4 +31,6 @@ def test_create_order(db_session):
     # Assertions
     assert created_order is not None
     assert created_order.user_id == 1
+    assert created_order.order_type == "delivery"
     assert created_order.status == "pending"
+    assert len(created_order.tracking_number) == 10
