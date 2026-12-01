@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi import APIRouter, Depends, FastAPI, status, Response
 from sqlalchemy.orm import Session
 from ..controllers import orders as controller
@@ -16,8 +17,8 @@ def create(request: schema.OrderCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=list[schema.Order])
-def read_all(db: Session = Depends(get_db)):
-    return controller.read_all(db)
+def read_all(start_date: date | None = None, end_date: date | None = None, db: Session = Depends(get_db)):
+    return controller.read_all(db, start_date=start_date, end_date=end_date)
 
 
 @router.get("/track/{tracking_number}", response_model=schema.Order)

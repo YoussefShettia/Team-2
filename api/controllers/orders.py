@@ -1,4 +1,5 @@
 import uuid
+from datetime import date, datetime, time, timedelta
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
@@ -26,9 +27,16 @@ def create(db: Session, request):
     return new_item
 
 
-def read_all(db: Session):
+def read_all(db: Session, start_date: date = None, end_date: date = None):
     try:
-        result = db.query(model.Order).all()
+        query = db.query(model.Order)
+        if start_date:
+            # orders placed on or after the start of start_date
+            query = query.filter(model.Order.created_at >= datetime.combine(start_date, time.min))
+        if end_date:
+            # orders placed before midnight at the end of end_date
+            query = query.filter(model.Order.created_at < datetime.combine(end_date + timedelta(days=1), time.min))
+        result = query.all()
     except SQLAlchemyError as e:
         error = str(e.__dict__['orig'])
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)

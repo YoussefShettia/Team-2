@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi.testclient import TestClient
 from ..controllers import orders as controller
 from ..main import app
@@ -56,3 +57,17 @@ def test_track_order_not_found(db_session):
         controller.read_by_tracking(db_session, tracking_number="NOPE")
 
     assert error.value.status_code == 404
+
+
+def test_read_orders_in_date_range(db_session):
+    # Pretend the database returns one order for the date range
+    june_order = model.Order(id=7, user_id=1, tracking_number="JUNE000001", status="completed")
+    db_session.query.return_value.filter.return_value.filter.return_value.all.return_value = [june_order]
+
+    orders = controller.read_all(db_session, start_date=date(2026, 6, 1), end_date=date(2026, 6, 30))
+
+    assert len(orders) == 1
+    assert orders[0].tracking_number == "JUNE000001"
+    # one filter for the start date and one for the end date
+    assert db_session.query.return_value.filter.call_count == 1
+    assert db_session.query.return_value.filter.return_value.filter.call_count == 1
