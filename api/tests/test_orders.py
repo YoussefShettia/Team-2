@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from ..controllers import orders as controller
 from ..main import app
 import pytest
+from fastapi import HTTPException
 from ..models import orders as model
 
 # Create a test client for the app
@@ -34,3 +35,24 @@ def test_create_order(db_session):
     assert created_order.order_type == "delivery"
     assert created_order.status == "pending"
     assert len(created_order.tracking_number) == 10
+
+
+def test_track_order_by_tracking_number(db_session):
+    # Pretend the database has an order with this tracking number
+    saved_order = model.Order(id=5, user_id=1, tracking_number="ABC123XYZ0", status="preparing")
+    db_session.query.return_value.filter.return_value.first.return_value = saved_order
+
+    found_order = controller.read_by_tracking(db_session, tracking_number="ABC123XYZ0")
+
+    assert found_order.tracking_number == "ABC123XYZ0"
+    assert found_order.status == "preparing"
+
+
+def test_track_order_not_found(db_session):
+    # Pretend the database has no order with this tracking number
+    db_session.query.return_value.filter.return_value.first.return_value = None
+
+    with pytest.raises(HTTPException) as error:
+        controller.read_by_tracking(db_session, tracking_number="NOPE")
+
+    assert error.value.status_code == 404
