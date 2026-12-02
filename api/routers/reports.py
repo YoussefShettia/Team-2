@@ -15,3 +15,15 @@ router = APIRouter(
 def daily_revenue(day: date, db: Session = Depends(get_db)):
     # e.g. /reports/revenue?day=2026-12-01
     return controller.daily_revenue(db, day=day)
+
+
+@router.get("/popularity", response_model=list[schema.DishPopularity])
+def dish_popularity(db: Session = Depends(get_db)):
+    # least popular dishes are listed first
+    return controller.dish_popularity(db)
+
+
+@router.get("/complaints", response_model=list[schema.Complaint])
+def complaints(max_rating: int = 2, db: Session = Depends(get_db)):
+    # reviews rated max_rating stars or lower
+    return controller.complaints(db, max_rating=max_rating)
