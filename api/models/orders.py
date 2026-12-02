@@ -5,7 +5,9 @@ from ..dependencies.database import Base
 class Order(Base):
     __tablename__ = "orders"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)  # empty for guest orders
+    guest_name = Column(String(100), nullable=True)
+    guest_phone = Column(String(20), nullable=True)
     tracking_number = Column(String(20), unique=True, index=True, nullable=False)
     order_type = Column(String(20), nullable=False, default="takeout")  # takeout or delivery
     status = Column(String(50), nullable=False, default="pending", index=True)

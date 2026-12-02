@@ -9,6 +9,8 @@ from sqlalchemy.exc import SQLAlchemyError
 def create(db: Session, request):
     new_item = model.Order(
         user_id=request.user_id,
+        guest_name=request.guest_name,
+        guest_phone=request.guest_phone,
         tracking_number=uuid.uuid4().hex[:10].upper(),
         order_type=request.order_type,
         status=request.status,

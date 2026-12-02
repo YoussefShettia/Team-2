@@ -5,6 +5,8 @@ from ..main import app
 import pytest
 from fastapi import HTTPException
 from ..models import orders as model
+from ..schemas import orders as schema
+from pydantic import ValidationError
 
 # Create a test client for the app
 client = TestClient(app)
@@ -71,3 +73,25 @@ def test_read_orders_in_date_range(db_session):
     # one filter for the start date and one for the end date
     assert db_session.query.return_value.filter.call_count == 1
     assert db_session.query.return_value.filter.return_value.filter.call_count == 1
+
+
+def test_guest_order_without_account(db_session):
+    # no user_id: the customer orders as a guest with a name and phone number
+    request = schema.OrderCreate(guest_name="Pat Guest", guest_phone="704-555-0199", order_type="takeout")
+
+    created_order = controller.create(db_session, request)
+
+    assert created_order.user_id is None
+    assert created_order.guest_name == "Pat Guest"
+    assert created_order.guest_phone == "704-555-0199"
+    assert len(created_order.tracking_number) == 10
+
+
+def test_order_needs_account_or_guest_info():
+    with pytest.raises(ValidationError):
+        schema.OrderCreate(order_type="takeout")
+
+
+def test_delivery_order_needs_address():
+    with pytest.raises(ValidationError):
+        schema.OrderCreate(guest_name="Pat Guest", guest_phone="704-555-0199", order_type="delivery")
